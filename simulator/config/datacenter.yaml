@@ -1,0 +1,65 @@
+# 机房设备清单。模拟器启动时读取这个文件。
+# valid_range 同时用于：模拟器生成数据时的合理范围、Spark 校验时判定“物理上不可能”的值。
+
+site:
+  name: dc-pulse-sim-01
+  timezone: UTC
+  racks: [R01, R02, R03, R04, R05]
+
+emit_interval_seconds: 1
+
+device_types:
+  server:
+    count_per_rack: 8          # 5 个机柜 × 8 = 40 台
+    id_pattern: "srv-{rack}-{index:02d}"
+    metrics:
+      inlet_temp_c:    {unit: "°C",   baseline: 23.0,  valid_range: [5, 60]}
+      outlet_temp_c:   {unit: "°C",   baseline: 34.0,  valid_range: [5, 90]}
+      cpu_util_pct:    {unit: "%",    baseline: 45.0,  valid_range: [0, 100]}
+      power_w:         {unit: "W",    baseline: 400.0, valid_range: [0, 1500]}
+      fan_rpm:         {unit: "rpm",  baseline: 7000,  valid_range: [0, 20000]}
+      vibration_mm_s:  {unit: "mm/s", baseline: 0.8,   valid_range: [0, 20]}
+
+  ups:
+    count: 4
+    id_pattern: "ups-{index:02d}"
+    metrics:
+      input_voltage_v:   {unit: "V",   baseline: 400.0, valid_range: [0, 500]}
+      load_pct:          {unit: "%",   baseline: 55.0,  valid_range: [0, 120]}
+      battery_pct:       {unit: "%",   baseline: 100.0, valid_range: [0, 100]}
+      battery_temp_c:    {unit: "°C",  baseline: 25.0,  valid_range: [0, 70]}
+      output_power_kw:   {unit: "kW",  baseline: 20.0,  valid_range: [0, 200]}
+    states:
+      mode: [online, on_battery, bypass]
+
+  crac:   # 精密空调
+    count: 4
+    id_pattern: "crac-{index:02d}"
+    metrics:
+      supply_temp_c:     {unit: "°C",   baseline: 18.0, valid_range: [5, 35]}
+      return_temp_c:     {unit: "°C",   baseline: 28.0, valid_range: [10, 60]}
+      humidity_pct:      {unit: "%",    baseline: 45.0, valid_range: [0, 100]}
+      compressor_vib_mm_s: {unit: "mm/s", baseline: 1.2, valid_range: [0, 20]}
+      power_kw:          {unit: "kW",   baseline: 8.0,  valid_range: [0, 50]}
+    states:
+      status: [running, standby, fault]
+
+  env_sensor:
+    count_per_rack: 1
+    id_pattern: "env-{rack}"
+    metrics:
+      temp_c:        {unit: "°C", baseline: 24.0, valid_range: [0, 60]}
+      humidity_pct:  {unit: "%",  baseline: 45.0, valid_range: [0, 100]}
+
+# 故障场景（阶段 1 实现）
+scenarios:
+  - crac_failure
+  - ups_on_battery
+  - fan_bearing_wear
+  - hot_spot
+
+# 数据质量问题（阶段 1 实现，用来练习 Spark 的 watermark / 去重 / DLQ）
+quality_issues:
+  late_event_probability: 0.02
+  duplicate_probability: 0.01
+  bad_value_probability: 0.005

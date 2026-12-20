@@ -1,0 +1,16 @@
+{
+  "event_id": "8f14e45f-ea2c-4a1e-9c1b-2b6f0d1e7a55",
+  "schema_version": 1,
+  "device_id": "srv-R03-05",
+  "device_type": "server",
+  "rack_id": "R03",
+  "event_ts": "2026-12-20T21:15:03.250Z",
+  "metrics": {
+    "inlet_temp_c": 23.8,
+    "outlet_temp_c": 35.1,
+    "cpu_util_pct": 61.2,
+    "power_w": 412.5,
+    "fan_rpm": 7200,
+    "vibration_mm_s": 0.8
+  }
+}

@@ -1,0 +1,37 @@
+[project]
+name = "dc-pulse"
+version = "0.1.0"
+description = "Data center telemetry streaming pipeline (learning project)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "pyyaml>=6.0",
+    "faker>=30.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+    "pre-commit>=4.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["simulator/dc_sim"]
+
+[tool.pytest.ini_options]
+testpaths = ["simulator/tests", "streaming/tests"]
+pythonpath = ["simulator", "streaming"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F: 基础错误  I: import 排序  B: 常见 bug  UP: 新语法  N: 命名
+select = ["E", "F", "I", "B", "UP", "N"]
