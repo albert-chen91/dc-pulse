@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 
 from dc_sim.devices import build_devices, load_config, make_event
+from dc_sim.scenarios import SCENARIOS, get_effect
 from dc_sim.sinks import FileSink, StdoutSink
 
 UNITS = {"s": "seconds", "m": "minutes", "h": "hours", "d": "days"}
@@ -34,6 +35,8 @@ def main() -> None:
     parser.add_argument("--sink", choices=["stdout", "file"], default="stdout")
     parser.add_argument("--out", default="data/telemetry.jsonl")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--scenario", choices=list(SCENARIOS), help="注入一种故障")
+    parser.add_argument("--scenario-at", type=parse_duration, default="10m", help="多久后发生")
     args = parser.parse_args()
 
     config = load_config(args.config)
@@ -45,8 +48,10 @@ def main() -> None:
     ts = args.start
     try:
         while ts < args.start + args.duration:
+            minutes = (ts - args.start - args.scenario_at) / timedelta(minutes=1)
             for device in devices:
-                sink.write(make_event(device, config, ts, rng))
+                effect = get_effect(args.scenario, minutes, device, config)
+                sink.write(make_event(device, config, ts, rng, effect))
                 count += 1
             ts += args.step  # 模拟时间往前跳一步，不真的等待
     finally:

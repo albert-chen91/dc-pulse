@@ -35,6 +35,11 @@ device_types:
   crac:   # 精密空调
     count: 4
     id_pattern: "crac-{index:02d}"
+    cools:
+      crac-01: [R01, R02]
+      crac-02: [R03]
+      crac-03: [R04]
+      crac-04: [R05]
     metrics:
       supply_temp_c:     {unit: "°C",   baseline: 18.0, valid_range: [5, 35]}
       return_temp_c:     {unit: "°C",   baseline: 28.0, valid_range: [10, 60]}
