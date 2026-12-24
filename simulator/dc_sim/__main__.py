@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 
 from dc_sim.devices import build_devices, load_config, make_event
+from dc_sim.quality import add_duplicates
 from dc_sim.scenarios import SCENARIOS, get_effect
 from dc_sim.sinks import FileSink, StdoutSink
 
@@ -37,11 +38,14 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--scenario", choices=list(SCENARIOS), help="注入一种故障")
     parser.add_argument("--scenario-at", type=parse_duration, default="10m", help="多久后发生")
+    parser.add_argument("--dirty", action="store_true", help="混入有质量问题的数据")
     args = parser.parse_args()
 
     config = load_config(args.config)
     rng = np.random.default_rng(args.seed)
     devices = build_devices(config, rng)
+    quality_rng = np.random.default_rng(args.seed + 1)  # 单独一个，不影响正常数据
+    duplicate_probability = config["quality_issues"]["duplicate_probability"] if args.dirty else 0
     sink = FileSink(args.out) if args.sink == "file" else StdoutSink()
 
     count = 0
@@ -51,8 +55,10 @@ def main() -> None:
             minutes = (ts - args.start - args.scenario_at) / timedelta(minutes=1)
             for device in devices:
                 effect = get_effect(args.scenario, minutes, device, config)
-                sink.write(make_event(device, config, ts, rng, effect))
-                count += 1
+                event = make_event(device, config, ts, rng, effect)
+                for message in add_duplicates(event, duplicate_probability, quality_rng):
+                    sink.write(message)
+                    count += 1
             ts += args.step  # 模拟时间往前跳一步，不真的等待
     finally:
         sink.close()  # 就算中途出错，也保证文件被关好
