@@ -26,7 +26,7 @@ device_types:
     metrics:
       input_voltage_v:   {unit: "V",   baseline: 400.0, valid_range: [0, 500]}
       load_pct:          {unit: "%",   baseline: 55.0,  valid_range: [0, 120]}
-      battery_pct:       {unit: "%",   baseline: 100.0, valid_range: [0, 100]}
+      battery_pct:       {unit: "%",   baseline: 100.0, valid_range: [0, 100], steady: true}
       battery_temp_c:    {unit: "°C",  baseline: 25.0,  valid_range: [0, 70]}
       output_power_kw:   {unit: "kW",  baseline: 20.0,  valid_range: [0, 200]}
     states:
